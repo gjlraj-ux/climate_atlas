@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climate M&E Atlas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --paper:        #f5f0e6;
+    --paper-warm:   #ede4d3;
+    --paper-deep:   #e3d6bd;
+    --ink:          #1a1612;
+    --ink-soft:     #4a4138;
+    --ink-faint:    #8a7d6b;
+    --rule:         #c4b696;
+    --accent:       #b85c3a;
+    --accent-faint: #f5e1d6;
+
+    --s-strong:    #2d5a3d;
+    --s-strong-bg: #d8e3d8;
+    --s-strong-bg2:#b8d0b8;
+    --s-mid:       #c4934a;
+    --s-mid-bg:    #f0e0c4;
+    --s-weak:      #a64531;
+    --s-weak-bg:   #ecd6cc;
+    --s-none:      #8a7d6b;
+    --s-none-bg:   #ddd5c5;
+
+    --display: 'Bricolage Grotesque', sans-serif;
+    --body:    'Newsreader', Georgia, serif;
+    --mono:    'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.25;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(196, 182, 150, 0.07) 0%, transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(138, 125, 107, 0.05) 0%, transparent 45%);
+    z-index: 0;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.12s;
+  }
+  a:hover { border-bottom-color: var(--accent); }
+
+  /* ============== TOP BAR ============== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    backdrop-filter: blur(6px);
+    background: rgba(245, 240, 230, 0.92);
+  }
+  .brand {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  .brand .small {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-left: 10px;
+  }
+
+  .topnav { display: flex; gap: 4px; }
+  .topnav button {
+    padding: 7px 14px;
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    border-radius: 2px;
+    transition: color 0.12s;
+  }
+  .topnav button:hover { color: var(--ink); }
+  .topnav button.active { color: var(--accent); }
+
+  .meta-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+    text-align: right;
+    line-height: 1.5;
+  }
+  .meta-info .draft-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--paper);
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    margin-right: 8px;
+  }
+  .meta-info .author {
+    color: var(--ink-soft);
+    font-style: normal;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  main.wide { max-width: 1400px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ============== ABOUT ============== */
+  .about {
+    padding: 80px 0 120px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .about-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .about-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 56px;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .about-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 56px;
+    max-width: 600px;
+  }
+
+  .about-section { margin-bottom: 48px; }
+  .about-section h2 {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .about-section p {
+    margin-bottom: 14px;
+    color: var(--ink-soft);
+  }
+  .about-section p strong { color: var(--ink); font-weight: 600; }
+  .about-section ul { list-style: none; padding-left: 0; margin: 12px 0; }
+  .about-section ul li {
+    padding: 8px 0 8px 20px;
+    position: relative;
+    color: var(--ink-soft);
+    border-bottom: 1px dotted var(--rule);
+  }
+  .about-section ul li:last-child { border-bottom: none; }
+  .about-section ul li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .about-section ul li strong { color: var(--ink); font-weight: 600; }
+
+  .about-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin: 40px 0;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .about-number { text-align: center; }
+  .about-number .n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 48px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .about-number .l {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    margin-top: 8px;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+  .cta {
+    padding: 14px 24px;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    transition: all 0.12s;
+  }
+  .cta:hover { background: var(--accent); border-color: var(--accent); }
+  .cta.secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+  .cta.secondary:hover { background: var(--paper-warm); border-color: var(--ink); }
+
+  /* ============== INDEX ============== */
+  .index-view { padding: 60px 0 120px; }
+  .index-header {
+    margin-bottom: 48px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .index-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 44px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .index-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+  }
+  .index-controls {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 36px;
+    align-items: baseline;
+    padding-bottom: 18px;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .index-search {
+    flex: 1;
+    font-family: var(--body);
+    font-size: 16px;
+    padding: 8px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    outline: none;
+  }
+  .index-search:focus { border-bottom-color: var(--accent); }
+  .index-search::placeholder { color: var(--ink-faint); font-style: italic; }
+  .index-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+  .index-list { list-style: none; }
+  .index-item {
+    padding: 18px 0;
+    border-bottom: 1px dotted var(--rule);
+    cursor: pointer;
+    transition: background 0.12s, padding-left 0.18s;
+    display: grid;
+    grid-template-columns: 60px 1fr 240px auto;
+    gap: 24px;
+    align-items: center;
+  }
+  .index-item:hover {
+    padding-left: 12px;
+    background: var(--paper-warm);
+  }
+  .index-item .iso {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+  .index-item .body { display: grid; gap: 4px; }
+  .index-item .name {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .index-item .summary {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.4;
+  }
+  .index-item .signals {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: end;
+  }
+  .index-item .date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+
+  .mini-signal {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .mini-signal.strong { background: var(--s-strong); }
+  .mini-signal.mid    { background: var(--s-mid); }
+  .mini-signal.weak   { background: var(--s-weak); }
+  .mini-signal.none   { background: var(--s-none); opacity: 0.4; }
+
+  .signal-key-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+
+  /* ============== COHORT VIEW ============== */
+  .cohort-view { padding: 60px 0 120px; }
+  .cohort-header {
+    margin-bottom: 48px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .cohort-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 44px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .cohort-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 720px;
+  }
+
+  .cohort-section { margin-bottom: 64px; }
+  .cohort-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cohort-section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cohort-section-title {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .cohort-note {
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-bottom: 16px;
+    max-width: 720px;
+  }
+
+  .heat-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .heat-grid th {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 10px 12px;
+    text-align: center;
+    font-weight: 500;
+  }
+  .heat-grid th:first-child {
+    text-align: left;
+    width: 180px;
+  }
+  .heat-grid td {
+    padding: 10px 10px;
+    text-align: center;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    transition: transform 0.12s;
+  }
+  .heat-grid td:first-child {
+    text-align: left;
+    background: transparent !important;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    padding-left: 0;
+  }
+  .heat-grid td:first-child .iso {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-right: 8px;
+    letter-spacing: 0.08em;
+  }
+  .heat-grid tr[data-clickable] { cursor: pointer; }
+  .heat-grid tr[data-clickable]:hover td:first-child { color: var(--accent); }
+  .heat-grid td:hover:not(:first-child) {
+    transform: scale(1.05);
+  }
+
+  .h-5 { background: var(--s-strong-bg2); color: var(--s-strong); font-weight: 700; }
+  .h-4 { background: var(--s-strong-bg); color: var(--s-strong); font-weight: 500; }
+  .h-3 { background: var(--s-mid-bg); color: var(--s-mid); }
+  .h-2 { background: var(--s-weak-bg); color: var(--s-weak); }
+  .h-1 { background: var(--s-none-bg); color: var(--ink-faint); }
+  .h-0 { background: transparent; color: var(--ink-faint); border: 1px dashed var(--rule); }
+
+  .h-strong  { background: var(--s-strong-bg); color: var(--s-strong); }
+  .h-mid     { background: var(--s-mid-bg);    color: var(--s-mid); }
+  .h-weak    { background: var(--s-weak-bg);   color: var(--s-weak); }
+  .h-none    { background: transparent;        color: var(--ink-faint); border: 1px dashed var(--rule); }
+
+  .heat-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+    flex-wrap: wrap;
+  }
+  .heat-legend .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  /* ============== PROFILE ============== */
+  .profile {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 56px;
+    padding: 48px 0 120px;
+    align-items: start;
+  }
+  .profile-toc {
+    position: sticky;
+    top: 80px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .profile-toc .toc-label {
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .profile-toc ul { list-style: none; }
+  .profile-toc li { margin-bottom: 8px; }
+  .profile-toc a {
+    display: block;
+    color: var(--ink-soft);
+    border: none;
+    padding: 4px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    transition: color 0.12s, padding-left 0.15s;
+  }
+  .profile-toc a:hover {
+    color: var(--accent);
+    padding-left: 4px;
+  }
+  .profile-toc .num { color: var(--ink-faint); margin-right: 6px; }
+
+  .profile-back {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-bottom: 28px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    letter-spacing: 0.05em;
+  }
+  .profile-back:hover { color: var(--accent); }
+
+  .profile-content { min-width: 0; }
+  .profile-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .profile-name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 72px;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .profile-tagline {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 660px;
+  }
+
+  .headline-signals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .headline-card {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    padding: 12px 14px;
+    border-radius: 2px;
+  }
+  .headline-card .lbl {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .headline-card .val {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .signal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .signal-dot.strong { background: var(--s-strong); }
+  .signal-dot.mid { background: var(--s-mid); }
+  .signal-dot.weak { background: var(--s-weak); }
+
+  .profile-meta {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 56px;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+  .profile-meta strong {
+    color: var(--ink);
+    font-weight: 500;
+    margin-left: 8px;
+  }
+
+  .domain {
+    margin-bottom: 64px;
+    scroll-margin-top: 80px;
+  }
+  .domain-marker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .domain-h {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .question { margin-bottom: 32px; }
+  .question:last-child { margin-bottom: 0; }
+  .q-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .q-text {
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .q-answer {
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.55;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .q-answer .signal-dot { align-self: center; }
+  .q-answer-text { flex: 1; }
+  .q-answer strong { font-weight: 600; }
+  .q-detail {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .q-detail p { margin-bottom: 10px; }
+  .q-detail p:last-child { margin-bottom: 0; }
+
+  .q-facts {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dotted var(--rule);
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 8px 18px;
+    font-size: 14px;
+  }
+  .q-facts dt {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    padding-top: 3px;
+  }
+  .q-facts dd {
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .q-facts dd strong {
+    font-family: var(--display);
+    font-weight: 500;
+    color: var(--ink);
+    font-style: normal;
+  }
+  .q-facts dd ul { list-style: none; padding: 0; }
+  .q-facts dd li { margin-bottom: 4px; }
+
+  .q-list { list-style: none; margin-top: 8px; }
+  .q-list li {
+    padding: 8px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .q-list li:last-child { border-bottom: none; }
+  .q-list li .num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+
+  /* inline visual layers in profile */
+  .alignment-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin: 12px 0;
+  }
+  .align-cell {
+    padding: 10px 8px;
+    text-align: center;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .align-cell.strong { background: var(--s-strong-bg); color: var(--s-strong); }
+  .align-cell.mid    { background: var(--s-mid-bg); color: var(--s-mid); }
+  .align-cell.weak   { background: var(--s-weak-bg); color: var(--s-weak); }
+  .align-cell .fw { font-weight: 600; margin-bottom: 2px; }
+  .align-cell .st { font-size: 9px; opacity: 0.85; }
+
+  .sector-strip {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    margin: 12px 0;
+  }
+  .sector-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    padding: 4px;
+  }
+  .sector-cell.s5 { background: var(--s-strong-bg2); color: var(--s-strong); font-weight: 700; }
+  .sector-cell.s4 { background: var(--s-strong-bg); color: var(--s-strong); }
+  .sector-cell.s3 { background: var(--s-mid-bg); color: var(--s-mid); }
+  .sector-cell.s2 { background: var(--s-weak-bg); color: var(--s-weak); }
+  .sector-cell.s1 { background: var(--s-none-bg); color: var(--ink-faint); }
+  .sector-cell.s0 { border: 1px dashed var(--rule); background: transparent; color: var(--ink-faint); font-size: 10px; }
+  .sector-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    line-height: 1.1;
+  }
+
+  .profile-footnote {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 900px) {
+    .profile {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .profile-toc {
+      position: static;
+      padding: 14px;
+      background: var(--paper-warm);
+      border: 1px solid var(--rule);
+    }
+    .profile-name { font-size: 48px; }
+    .about-title { font-size: 40px; }
+    main { padding: 0 24px; }
+    .headline-signals { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="brand" onclick="showView('about')">
+    Climate M&amp;E Atlas <span class="small">v0.1</span>
+  </button>
+  <div class="topnav">
+    <button onclick="showView('about')" id="nav-about" class="active">About</button>
+    <button onclick="showView('index')" id="nav-index">Country profiles</button>
+    <button onclick="showView('cohort')" id="nav-cohort">Cohort view</button>
+  </div>
+  <div class="meta-info">
+    <div><span class="draft-tag">DRAFT</span>v0.1 · April 2026</div>
+    <div class="author">Lingaraj G Jayaprakash</div>
+  </div>
+</div>
+
+<main id="main-container">
+
+<!-- ABOUT -->
+<div class="view active" id="view-about">
+  <div class="about">
+    <div class="about-eyebrow">Climate M&amp;E Atlas</div>
+    <h1 class="about-title">A working atlas of national climate M&amp;E systems.</h1>
+    <p class="about-subtitle">
+      Structured country profiles built from a 20-question diagnostic. Designed
+      to be read one country at a time, or compared across the cohort to see
+      where M&amp;E systems are converging, diverging, and where collective gaps lie.
+    </p>
+
+    <div class="about-section">
+      <h2>Two ways to read it</h2>
+      <ul>
+        <li><strong>Country profile.</strong> A single country, end-to-end. Ten domains
+          covering legal mandate, institutions, indicators, data systems, evaluation,
+          evidence uptake, finance, innovations, accountability, and capacity.</li>
+        <li><strong>Cohort view.</strong> All countries side-by-side as heat grids.
+          Sectoral integration, framework alignment, and diagnostic answers
+          read across the cohort to surface patterns no single profile can show.</li>
+      </ul>
+    </div>
+
+    <div class="about-numbers">
+      <div class="about-number">
+        <div class="n">2</div>
+        <div class="l">Country profiles</div>
+      </div>
+      <div class="about-number">
+        <div class="n">10</div>
+        <div class="l">Domains per profile</div>
+      </div>
+      <div class="about-number">
+        <div class="n">20</div>
+        <div class="l">Diagnostic questions</div>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <h2>What it does &amp; doesn't do</h2>
+      <p>
+        Each profile answers a set of consistent questions, so any two profiles
+        can be read against each other directly. Cohort visualisations aggregate
+        the categorical answers into heat grids — making it easy to see where
+        sectoral integration, framework alignment, or evaluation maturity
+        cluster across countries.
+      </p>
+      <p>
+        It is not a benchmarking tool. There is no league table or composite
+        score. A green cell on one country and an amber cell on another are
+        an invitation to read both profiles, not a verdict on either.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <h2>Methodology &amp; versioning</h2>
+      <p>
+        Profiles use a 20-question diagnostic across ten domains. Current
+        profiles were extracted from secondary-source narrative reviews and
+        would benefit from validation by national focal points before being
+        treated as primary data. Each profile carries a version tag; when
+        the diagnostic is revised, profiles will be re-tagged rather than
+        silently mixed across versions.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <h2>Draft status &amp; attribution</h2>
+      <p>
+        This is a <strong>working draft</strong> — a structural proposal
+        for how a cross-country climate M&amp;E atlas could be organised, built
+        on two test profiles (South Africa and Brazil) extracted from existing
+        narrative reviews. It is shared to invite feedback on shape, content
+        coverage, and the underlying diagnostic, not as a finished product.
+      </p>
+      <p>
+        Compiled by <strong>Lingaraj G Jayaprakash</strong> · April 2026.
+      </p>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta" onclick="showView('index')">Browse country profiles →</button>
+      <button class="cta secondary" onclick="showView('cohort')">Open cohort view →</button>
+    </div>
+  </div>
+</div>
+
+<!-- INDEX -->
+<div class="view" id="view-index">
+  <div class="index-view">
+    <div class="index-header">
+      <h1 class="index-title">Country profiles</h1>
+      <div class="index-subtitle">In alphabetical order. The four signal dots show headline answers on mandate, data flows, evidence uptake, and finance tracking.</div>
+    </div>
+
+    <div class="index-controls">
+      <input class="index-search" id="index-search" type="text" placeholder="Search countries…" />
+      <span class="index-count" id="index-count">2 profiles</span>
+    </div>
+
+    <ul class="index-list" id="index-list">
+
+      <li class="index-item" onclick="showProfile('bra')">
+        <div class="iso">BRA</div>
+        <div class="body">
+          <div class="name">Brazil</div>
+          <div class="summary">
+            Explicit mandate (PNMC 2009), interrupted 2019–2020, reactivating.
+            Strong land-use M&amp;E; weak federal climate finance tracking.
+            Distinctive judicial accountability layer.
+          </div>
+        </div>
+        <div class="signals">
+          <span class="signal-key-label">Q1·6·13·14</span>
+          <span class="mini-signal strong" title="Q1: Explicit"></span>
+          <span class="mini-signal mid" title="Q6: Mixed"></span>
+          <span class="mini-signal mid" title="Q13: Sometimes"></span>
+          <span class="mini-signal weak" title="Q14: Minimal"></span>
+        </div>
+        <div class="date">Apr 2026</div>
+      </li>
+
+      <li class="index-item" onclick="showProfile('zaf')">
+        <div class="iso">ZAF</div>
+        <div class="body">
+          <div class="name">South Africa</div>
+          <div class="summary">
+            Implicit mandate, becoming explicit through Climate Change Bill (2023).
+            Single lead (DFFE) with multi-stakeholder Presidential Climate Commission.
+            Strong on energy &amp; disaster M&amp;E; tracking just transition.
+          </div>
+        </div>
+        <div class="signals">
+          <span class="signal-key-label">Q1·6·13·14</span>
+          <span class="mini-signal mid" title="Q1: Implicit"></span>
+          <span class="mini-signal mid" title="Q6: Mixed"></span>
+          <span class="mini-signal mid" title="Q13: Sometimes"></span>
+          <span class="mini-signal mid" title="Q14: Moderate"></span>
+        </div>
+        <div class="date">Apr 2026</div>
+      </li>
+
+    </ul>
+  </div>
+</div>
+
+<!-- COHORT VIEW -->
+<div class="view" id="view-cohort">
+  <div class="cohort-view">
+
+    <div class="cohort-header">
+      <h1 class="cohort-title">Cohort view</h1>
+      <div class="cohort-subtitle">
+        All countries read as heat grids. Click any country name to open its full profile.
+      </div>
+    </div>
+
+    <!-- 1. Sectoral integration heat grid -->
+    <div class="cohort-section">
+      <div class="cohort-section-head">
+        <div class="cohort-section-num">§ 01</div>
+        <div class="cohort-section-title">Sectoral integration</div>
+      </div>
+      <p class="cohort-note">
+        Q9 ratings (1 = minimal, 5 = strong) for how well climate M&amp;E is
+        integrated into each sector. Reading down columns shows where the
+        cohort is collectively strong or weak.
+      </p>
+
+      <table class="heat-grid">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Energy</th>
+            <th>Transport</th>
+            <th>Agric</th>
+            <th>Water</th>
+            <th>Health</th>
+            <th>Disaster</th>
+            <th>Biodiv</th>
+            <th>Land use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-clickable onclick="showProfile('bra')">
+            <td><span class="iso">BRA</span>Brazil</td>
+            <td class="h-4">4</td>
+            <td class="h-3">3</td>
+            <td class="h-4">4</td>
+            <td class="h-3">3</td>
+            <td class="h-2">2</td>
+            <td class="h-4">4</td>
+            <td class="h-3">3</td>
+            <td class="h-5">5</td>
+          </tr>
+          <tr data-clickable onclick="showProfile('zaf')">
+            <td><span class="iso">ZAF</span>South Africa</td>
+            <td class="h-4">4</td>
+            <td class="h-3">3</td>
+            <td class="h-3">3</td>
+            <td class="h-3">3</td>
+            <td class="h-2">2</td>
+            <td class="h-4">4</td>
+            <td class="h-3">3</td>
+            <td class="h-0">—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="heat-legend">
+        <span><span class="swatch" style="background: var(--s-strong-bg2);"></span>5 · Strong</span>
+        <span><span class="swatch" style="background: var(--s-strong-bg);"></span>4</span>
+        <span><span class="swatch" style="background: var(--s-mid-bg);"></span>3 · Moderate</span>
+        <span><span class="swatch" style="background: var(--s-weak-bg);"></span>2</span>
+        <span><span class="swatch" style="background: var(--s-none-bg);"></span>1 · Minimal</span>
+        <span><span class="swatch" style="background: transparent; border: 1px dashed var(--rule);"></span>Not reported</span>
+      </div>
+    </div>
+
+    <!-- 2. Framework alignment grid -->
+    <div class="cohort-section">
+      <div class="cohort-section-head">
+        <div class="cohort-section-num">§ 02</div>
+        <div class="cohort-section-title">Alignment with global frameworks</div>
+      </div>
+      <p class="cohort-note">
+        Q3 alignment with major international reporting frameworks. NDC reporting
+        is typically strongest given the Paris Agreement's binding character.
+      </p>
+
+      <table class="heat-grid">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>NDC</th>
+            <th>NAP</th>
+            <th>Sendai</th>
+            <th>SDG 13</th>
+            <th>LTS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-clickable onclick="showProfile('bra')">
+            <td><span class="iso">BRA</span>Brazil</td>
+            <td class="h-strong">Full</td>
+            <td class="h-mid">Partial</td>
+            <td class="h-mid">Partial</td>
+            <td class="h-mid">Partial</td>
+            <td class="h-mid">Partial</td>
+          </tr>
+          <tr data-clickable onclick="showProfile('zaf')">
+            <td><span class="iso">ZAF</span>South Africa</td>
+            <td class="h-strong">Full</td>
+            <td class="h-strong">Full</td>
+            <td class="h-mid">Partial</td>
+            <td class="h-mid">Partial</td>
+            <td class="h-mid">Partial</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 3. Diagnostic answers grid -->
+    <div class="cohort-section">
+      <div class="cohort-section-head">
+        <div class="cohort-section-num">§ 03</div>
+        <div class="cohort-section-title">Diagnostic answer matrix</div>
+      </div>
+      <p class="cohort-note">
+        Categorical answers across the six core graded questions. At scale,
+        reading down the columns shows which questions consistently score
+        Strong vs Weak across the cohort.
+      </p>
+
+      <table class="heat-grid">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Q1<br><span style="font-weight:400;text-transform:none;font-size:9px;">Mandate</span></th>
+            <th>Q6<br><span style="font-weight:400;text-transform:none;font-size:9px;">Data flows</span></th>
+            <th>Q10<br><span style="font-weight:400;text-transform:none;font-size:9px;">Evaluations</span></th>
+            <th>Q13<br><span style="font-weight:400;text-transform:none;font-size:9px;">Evidence</span></th>
+            <th>Q14<br><span style="font-weight:400;text-transform:none;font-size:9px;">Finance</span></th>
+            <th>Q17<br><span style="font-weight:400;text-transform:none;font-size:9px;">Public</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-clickable onclick="showProfile('bra')">
+            <td><span class="iso">BRA</span>Brazil</td>
+            <td class="h-strong">A</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-weak">C</td>
+            <td class="h-strong">A</td>
+          </tr>
+          <tr data-clickable onclick="showProfile('zaf')">
+            <td><span class="iso">ZAF</span>South Africa</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-mid">B</td>
+            <td class="h-strong">A</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="heat-legend">
+        <span><span class="swatch" style="background: var(--s-strong-bg);"></span>A · Strong / explicit / regular</span>
+        <span><span class="swatch" style="background: var(--s-mid-bg);"></span>B · Moderate / mixed / sometimes</span>
+        <span><span class="swatch" style="background: var(--s-weak-bg);"></span>C · Minimal / partial / rarely</span>
+      </div>
+    </div>
+
+    <!-- 4. Finance tracking maturity -->
+    <div class="cohort-section">
+      <div class="cohort-section-head">
+        <div class="cohort-section-num">§ 04</div>
+        <div class="cohort-section-title">Finance tracking · maturity by dimension</div>
+      </div>
+      <p class="cohort-note">
+        Finance tracking decomposed across three sub-dimensions: international
+        flows, domestic public spend, and sub-national tracking. Most country
+        systems mature across these in that order.
+      </p>
+
+      <table class="heat-grid">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>International</th>
+            <th>Domestic</th>
+            <th>Sub-national</th>
+            <th style="text-align:left;">Tools in progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-clickable onclick="showProfile('bra')">
+            <td><span class="iso">BRA</span>Brazil</td>
+            <td class="h-mid">Project-by-project</td>
+            <td class="h-weak">Not in budget</td>
+            <td class="h-weak">Pernambuco pilot</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">Climate budget tagging (TCU); 2024 pilot</td>
+          </tr>
+          <tr data-clickable onclick="showProfile('zaf')">
+            <td><span class="iso">ZAF</span>South Africa</td>
+            <td class="h-strong">BUR-tracked</td>
+            <td class="h-mid">Treasury pilot</td>
+            <td class="h-weak">Western Cape gap</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">UNDP framework; Green Finance Taxonomy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5. External support coverage -->
+    <div class="cohort-section">
+      <div class="cohort-section-head">
+        <div class="cohort-section-num">§ 05</div>
+        <div class="cohort-section-title">External support coverage</div>
+      </div>
+      <p class="cohort-note">
+        Which external partners are currently active in each country. Reading
+        down columns shows where partners overlap (potential for coordination)
+        or fill distinct niches.
+      </p>
+
+      <table class="heat-grid">
+        <thead>
+          <tr>
+            <th>Partner</th>
+            <th>BRA</th>
+            <th>ZAF</th>
+            <th style="text-align:left;">Domain</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GIZ</td>
+            <td class="h-strong">Active</td>
+            <td class="h-strong">Active</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">Climate policy programme · provincial adaptation M&amp;E</td>
+          </tr>
+          <tr>
+            <td>UNDP</td>
+            <td class="h-strong">Active</td>
+            <td class="h-strong">Active</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">Planning &amp; finance tracking · climate budget tagging</td>
+          </tr>
+          <tr>
+            <td>UNFCCC / CBIT</td>
+            <td class="h-none">—</td>
+            <td class="h-strong">Active</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">Transparency reporting, GHG inventories</td>
+          </tr>
+          <tr>
+            <td>ICAT</td>
+            <td class="h-strong">Active</td>
+            <td class="h-none">—</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">SINAPSE policy simulator</td>
+          </tr>
+          <tr>
+            <td>ICLEI / GCM</td>
+            <td class="h-strong">Active</td>
+            <td class="h-strong">Active</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">City-level GHG accounting and adaptation</td>
+          </tr>
+          <tr>
+            <td>NDC Partnership</td>
+            <td class="h-strong">Active</td>
+            <td class="h-mid">Via LEDS GP</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">South-South cooperation, peer learning</td>
+          </tr>
+          <tr>
+            <td>UK government</td>
+            <td class="h-strong">Active</td>
+            <td class="h-none">—</td>
+            <td style="text-align:left; padding-left:14px;" class="h-none">Public servant training</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="view" id="view-profile">
+  <div class="profile" id="profile-content"></div>
+</div>
+
+</main>
+
+<script>
+  const profiles = {
+    zaf: {
+      iso: "ZAF",
+      country: "South Africa",
+      tagline: "An implicit mandate becoming explicit. A single lead institution with multi-stakeholder oversight. Strong on energy and disaster monitoring; just transition increasingly central.",
+      filledBy: "Narrative extraction · April 2026",
+      sources: "Climate M&E Systems in South Africa (review document, secondary source)",
+      diagnosticVersion: "v0.1",
+      headline: [
+        ["Mandate", "Implicit · B", "mid"],
+        ["Data flows", "Mixed · B", "mid"],
+        ["Evidence uptake", "Sometimes · B", "mid"],
+        ["Finance tracking", "Moderate · B", "mid"]
+      ],
+      domains: [
+        {
+          id: "legal", num: "II", title: "Legal & Policy Frameworks",
+          questions: [
+            {
+              num: "Q1", q: "Formal mandate for climate M&E", signal: "mid",
+              answer: "<strong>B — Implicit:</strong> embedded in broader legislation/policy.",
+              detail: "<p>The NCCRP White Paper (2011) explicitly mandated a national climate change response M&E system, recognising that measuring and monitoring climate responses is &ldquo;critical to ensure their effective implementation.&rdquo; The Climate Change Bill, approved by Parliament in 2023, will make the mandate explicit law once enacted.</p><p>Other legislation embeds climate M&E implicitly: NEMA, sector laws (water, disaster management), and the Carbon Tax Act 15 of 2019 require monitoring and reporting that overlap with climate indicators.</p>",
+              facts: [
+                ["Trajectory", "Steady evolution; Bill formalises de facto practice"],
+                ["Foundational", "<strong>NCCRP White Paper</strong> (2011)"],
+                ["Pending", "<strong>Climate Change Bill</strong> (2023, Parliament-approved)"]
+              ]
+            },
+            {
+              num: "Q2", q: "Institutional arrangements",
+              answer: "Single lead institution with formal coordination across multiple actors.",
+              detail: "<p>The Department of Forestry, Fisheries and the Environment (DFFE) is the lead agency, with a dedicated Climate Change Monitoring &amp; Evaluation unit. Coordination happens through the National Climate Change Committee (NCCC), the Intergovernmental Committee on Climate Change, and — distinctively — the Presidential Climate Commission (PCC), a multi-stakeholder body that runs its own complementary Monitoring, Evaluation and Learning system.</p>",
+              facts: [
+                ["Lead institution", "<strong>DFFE</strong> · Department of Forestry, Fisheries and the Environment"],
+                ["Coordinating bodies", "<ul><li>National Climate Change Committee (NCCC)</li><li>Intergovernmental Committee on Climate Change</li><li>Presidential Climate Commission (PCC)</li><li>Adaptation M&amp;E Committee</li></ul>"],
+                ["Sub-national", "Western Cape DEADP; Cape Town, eThekwini, Johannesburg, Tshwane"],
+                ["External check", "<strong>Presidential Climate Commission</strong> (multi-stakeholder)"]
+              ]
+            },
+            {
+              num: "Q3", q: "Alignment with global frameworks",
+              answer: "Largely aligned for international reporting; partial elsewhere.",
+              detail: "<p>BURs and National Communications under the UNFCCC are underpinned by the same data and indicators used domestically. NCCAS serves as the National Adaptation Plan. Disaster loss data feeds Sendai Framework reporting.</p>",
+              alignment: [
+                ["NDC", "Full", "strong"],
+                ["NAP", "Full", "strong"],
+                ["Sendai", "Partial", "mid"],
+                ["SDG 13", "Partial", "mid"],
+                ["LTS", "Partial", "mid"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "indicators", num: "III", title: "Indicators",
+          questions: [
+            {
+              num: "Q4", q: "Climate indicators tracked",
+              answer: "Mitigation, adaptation, loss & damage, climate finance, and just transition are all tracked, with varying maturity.",
+              detail: "<p>The headline mitigation metric is total GHG emissions (442,125 Gg CO₂e in 2020), tracked annually. The 2023 Tracking Report was the first to include a comprehensive set of mitigation indicators aligned to the NDC. Adaptation is tracked through 10 Desired Adaptation Outcomes (DAOs) under the NCCAS, with an Adaptation Scorecard in development.</p>",
+              facts: [
+                ["Headline metric", "Total GHG emissions: <strong>442,125 Gg CO₂e</strong> (2020)"],
+                ["Adaptation framing", "10 Desired Adaptation Outcomes (DAOs) under NCCAS"],
+                ["In development", "Adaptation Scorecard; Just Transition framework"],
+                ["Climate finance", "USD 4.89bn cumulative international finance (to ~2020)"]
+              ]
+            },
+            {
+              num: "Q5", q: "Governance levels with own indicators",
+              answer: "National, provincial, and metropolitan levels — with patchy coverage at smaller-municipality level.",
+              detail: "<p>The Western Cape compiles a provincial GHG inventory and tracks adaptation indicators in its 2023 M&E report. Cape Town and eThekwini run city-wide inventories biannually. Smaller municipalities lack capacity for systematic tracking.</p>"
+            }
+          ]
+        },
+        {
+          id: "data", num: "IV", title: "Data Systems",
+          questions: [
+            {
+              num: "Q6", q: "Data flows across governance scales", signal: "mid",
+              answer: "<strong>B — Mixed approach:</strong> some standardised processes, some ad-hoc.",
+              detail: "<p>Mitigation data flows are largely standardised bottom-up. Large emitters submit to NAEIS, which feeds the GHG inventory. Adaptation data flows are more mixed. Climate finance data is fragmented.</p>",
+              facts: [
+                ["Key systems", "<ul><li>NCCIS (National Climate Change Information System)</li><li>NCCRD (response database)</li><li>NAEIS (atmospheric emissions inventory)</li><li>SARVA (risk &amp; vulnerability atlas)</li></ul>"]
+              ]
+            },
+            {
+              num: "Q7", q: "Quality assurance",
+              answer: "IPCC standards for GHG inventory; internal guidance and training; external UNFCCC technical expert review.",
+              detail: "<p>The GHG inventory follows IPCC guidelines. Mitigation M&E Guidelines (2019) provide methodologies for estimating emission reductions.</p>"
+            }
+          ]
+        },
+        {
+          id: "challenges", num: "V", title: "Challenges & Cross-Sector Integration",
+          questions: [
+            {
+              num: "Q8", q: "Key barriers",
+              answer: "Resource constraints, data consistency on adaptation, cross-sector silos, and limited stakeholder engagement.",
+              detail: "<p>Provincial environment departments and smaller municipalities struggle to allocate budgets or staff. Climate change is sometimes seen as DFFE's responsibility rather than a whole-of-government endeavour.</p>"
+            },
+            {
+              num: "Q9", q: "Sectoral integration",
+              answer: "Energy and disaster risk are well-integrated; health remains weak.",
+              detail: "<p>The Energy-Climate collaboration on the peak-plateau-decline emissions trajectory is a model of joint M&E. The Working on Fire programme is evaluated for both environmental and jobs outcomes.</p>",
+              sectors: [
+                ["Energy", 4],
+                ["Transport", 3],
+                ["Agric", 3],
+                ["Water", 3],
+                ["Health", 2],
+                ["Disaster", 4],
+                ["Biodiv", 3],
+                ["Land use", 0]
+              ]
+            }
+          ]
+        },
+        {
+          id: "evaluation", num: "VI", title: "Evaluation Systems",
+          questions: [
+            {
+              num: "Q10", q: "Climate evaluations conducted", signal: "mid",
+              answer: "<strong>B — One or two major evaluations</strong> in the past 3–5 years.",
+              detail: "<p>Notable: Mitigation Component of NCCRP evaluation (2017); Adaptation Policy Implementation review (2018); REIPPPP impact evaluations; Provincial Adaptation M&E pilot (SANAS 2015, with GIZ); Climate Public Expenditure and Institutional Review (~2017).</p>"
+            },
+            {
+              num: "Q11–12", q: "Types of evaluation, and who leads them",
+              answer: "Mitigation, adaptation, loss & damage, finance, and ex-ante policy evaluations conducted by a mixed group of actors.",
+              detail: "<p>Responsibility is dispersed across DPME, DFFE, line ministries, external consultants and academia, donors, civil society, and the Presidential Climate Commission.</p>"
+            }
+          ]
+        },
+        {
+          id: "evidence", num: "VII", title: "Use of Evidence",
+          questions: [
+            {
+              num: "Q13", q: "Evidence uptake", signal: "mid",
+              answer: "<strong>B — Sometimes</strong> — clear cases of M&E findings shaping policy, but not yet systematic.",
+              detail: "<p>The 2021 NDC update was informed by emissions plateau evidence; the 2022 Carbon Tax adjustment by Phase 1 monitoring; the JET-IP creation by Tracking Report evidence. Counter-examples exist but are becoming rarer.</p>"
+            }
+          ]
+        },
+        {
+          id: "finance", num: "VIII", title: "Financial Mechanisms",
+          questions: [
+            {
+              num: "Q14", q: "Climate finance tracking", signal: "mid",
+              answer: "<strong>B — Moderate.</strong> International finance thoroughly tracked; domestic and sub-national emerging.",
+              detail: "<p>BURs report cumulative climate finance received (~USD 4.89 billion to 2020, predominantly loans). Treasury budget tagging in pilot with UNDP support. Sub-national finance tracking explicitly flagged as a gap.</p>",
+              facts: [
+                ["International", "Thorough — BUR process"],
+                ["Domestic", "Emerging — Treasury budget tagging in pilot"],
+                ["Sub-national", "Nascent — explicitly flagged as gap"],
+                ["Tools in progress", "Climate Budget Tagging Framework (UNDP); Green Finance Taxonomy (2022)"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "innovations", num: "IX", title: "Innovations",
+          questions: [
+            {
+              num: "Q16", q: "Innovative tools used",
+              answer: "Remote sensing, GIS dashboards, and crowdsourcing are all deployed.",
+              detail: "<p>SANSA satellite Earth observation supports AFOLU emissions estimation and flood mapping. The NCCIS GIS portal layers emissions and vulnerability data. SARVA maps climate hazard and vulnerability by municipality. The SAWS WeatherSMART app crowdsources weather observations. The Indigenous Knowledge Database records traditional climate indicators from rural communities.</p>"
+            }
+          ]
+        },
+        {
+          id: "accountability", num: "X", title: "Accountability, Transparency & Capacity",
+          questions: [
+            {
+              num: "Q17", q: "Public accessibility", signal: "strong",
+              answer: "<strong>A — Fully public</strong> at national level; partial at sub-national.",
+              detail: "<p>All four Climate Change Tracking Reports are published on the DFFE website. The NCCIS portal offers partial open data. PCC analyses are public. Stats SA's SDG13 dashboard is online.</p>"
+            },
+            {
+              num: "Q18", q: "Follow-up mechanisms",
+              answer: "Parliamentary oversight, planning-cycle integration, civil society audits, and PCC external review.",
+              detail: "<p>Distinctively, accountability rests on commission and parliamentary oversight rather than judicial enforcement. The Climate Change Bill will mandate the Minister to report to Parliament regularly.</p>"
+            },
+            {
+              num: "Q19", q: "Capacity gaps & current external support",
+              answer: "Technical training, sector-specific M&E, evaluation methods, IT/GIS skills, coordination, and stakeholder engagement.",
+              facts: [
+                ["Active partners", "<ul><li><strong>GIZ</strong> — provincial adaptation M&amp;E</li><li><strong>UNDP</strong> — Climate Budget Tagging Framework</li><li><strong>UNFCCC / CBIT</strong> — transparency reporting</li><li>LEDS GP / Transparency Partnership — peer exchanges</li><li>UCT, Wits (academia)</li></ul>"]
+              ]
+            },
+            {
+              num: "Q20", q: "Future priorities",
+              questionList: [
+                "Operationalise the Climate Change Act once enacted",
+                "Strengthen domestic climate finance tracking",
+                "Build Adaptation Scorecard methodology",
+                "Just Transition M&E framework operationalisation"
+              ],
+              detail: "<p>Support sought: capacity building, technology upgrades, methodological support for adaptation indicators.</p>"
+            }
+          ]
+        }
+      ]
+    },
+
+    bra: {
+      iso: "BRA",
+      country: "Brazil",
+      tagline: "An explicit mandate disrupted by political shifts and judicially restored. Strong on land-use M&E, weak on federal climate finance tracking. A federal-state-municipal coordination challenge.",
+      filledBy: "Narrative extraction · April 2026",
+      sources: "Climate Monitoring and Evaluation (M&E) Systems in Brazil (review document, secondary source)",
+      diagnosticVersion: "v0.1",
+      headline: [
+        ["Mandate", "Explicit · A", "strong"],
+        ["Data flows", "Mixed · B", "mid"],
+        ["Evidence uptake", "Sometimes · B", "mid"],
+        ["Finance tracking", "Minimal · C", "weak"]
+      ],
+      domains: [
+        {
+          id: "legal", num: "II", title: "Legal & Policy Frameworks",
+          questions: [
+            {
+              num: "Q1", q: "Formal mandate for climate M&E", signal: "strong",
+              answer: "<strong>A — Explicitly required by climate change policy</strong>, with substantial implementation gaps.",
+              detail: "<p>The Política Nacional sobre Mudança do Clima (PNMC), Law 12.187/2009, and its implementing Decree 7.390/2010 establish Brazil's climate framework. The National Climate Fund (Fundo Clima) was created by Law 12.114/2009.</p><p>However, the Federal Court of Accounts (TCU) found that strategic plans suffered from discontinuity: &ldquo;there is no continuity of planning instruments, such as the 2008 Climate Plan and the 2016 National Adaptation Plan, which were abandoned over the years.&rdquo; A new bill to align the law with Paris Agreement commitments was introduced in Congress in late 2024.</p>",
+              facts: [
+                ["Trajectory", "Stop-and-go; abandoned 2019–2020, judicially restored, reactivating since 2023"],
+                ["Foundational law", "<strong>PNMC, Law 12.187/2009</strong> + Decree 7.390/2010"],
+                ["Pending update", "New climate bill (late 2024) for Paris alignment"]
+              ]
+            },
+            {
+              num: "Q2", q: "Institutional arrangements",
+              answer: "Lead ministry, inter-ministerial committee, multi-stakeholder forum, and emerging sub-national integration.",
+              detail: "<p>The Ministry of Environment and Climate Change (MMA) leads. The Inter-Ministerial Committee on Climate Change (CIM), assembled in 2007, coordinates 17 federal entities. CIM lapsed in the late 2010s and was reactivated post-2023. The Climate Federalism Pact (2024) is formalising sub-national integration.</p>",
+              facts: [
+                ["Lead institution", "<strong>MMA</strong> · Ministry of Environment and Climate Change"],
+                ["Coordinating bodies", "<ul><li>Inter-Ministerial Committee on Climate Change (CIM)</li><li>Brazilian Climate Change Forum (FBMC)</li><li>Executive Group (GEx) under CIM</li></ul>"],
+                ["Sub-national", "São Paulo (PEARC), Rio de Janeiro, Pernambuco, Amazonas; São Paulo city, Belo Horizonte"],
+                ["Federalism instrument", "<strong>Climate Federalism Pact</strong> (2024)"]
+              ]
+            },
+            {
+              num: "Q3", q: "Alignment with global frameworks",
+              answer: "Strong NDC alignment; partial elsewhere; legal framework pre-dates Paris Agreement.",
+              detail: "<p>The first Biennial Transparency Report was submitted in 2024. NAP M&E reports were produced in 2017 then went dormant; they are being revived. The TCU has flagged that the PNMC (2009) does not encompass post-Paris commitments.</p>",
+              alignment: [
+                ["NDC", "Full", "strong"],
+                ["NAP", "Partial", "mid"],
+                ["Sendai", "Partial", "mid"],
+                ["SDG 13", "Partial", "mid"],
+                ["LTS", "Partial", "mid"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "indicators", num: "III", title: "Indicators",
+          questions: [
+            {
+              num: "Q4", q: "Climate indicators tracked",
+              answer: "Mitigation (especially land-use), adaptation, and finance are tracked. Just transition is not yet a flagged tracking dimension.",
+              detail: "<p>Annual GHG emissions reached 2.4 billion tCO₂e in 2021. Deforestation rates by biome — measured by INPE's PRODES and DETER systems — serve as the headline land-use indicator. The AdaptaBrasil MCTI platform defines composite Climate Risk Indices for all 5,570 municipalities. São Paulo's PEARC pioneers Climate Justice indicators.</p>",
+              facts: [
+                ["Headline metric", "Annual GHG emissions: <strong>2.4 bn tCO₂e</strong> (2021, +12.5% YoY)"],
+                ["Land-use proxy", "PRODES (annual) + DETER (near-real-time)"],
+                ["Adaptation framing", "<strong>AdaptaBrasil</strong> Climate Risk Indices, 5,570 municipalities"],
+                ["Innovation", "São Paulo PEARC Climate Justice indicators"]
+              ]
+            },
+            {
+              num: "Q5", q: "Governance levels with own indicators",
+              answer: "Federal, state, and municipal — with the SEEG NGO platform filling sub-national gaps.",
+              detail: "<p>Many states maintain their own GHG inventories. ICLEI/C40 cities run city-level inventories. The SEEG platform — produced by the Brazilian Climate Observatory — provides annual emissions estimates for every state and municipality.</p>"
+            }
+          ]
+        },
+        {
+          id: "data", num: "IV", title: "Data Systems",
+          questions: [
+            {
+              num: "Q6", q: "Data flows across governance scales", signal: "mid",
+              answer: "<strong>B — Mixed approach:</strong> historically siloed; major integration effort (DataClima+) in development.",
+              detail: "<p>Sectoral ministries report up to MCTI for the inventory. An earlier MRV unification attempt (2016–2018) failed due to federal-state coordination issues. DataClima+ is now being established to integrate emissions, adaptation, finance, and indicators into a single platform.</p>",
+              facts: [
+                ["Key systems", "<ul><li>SIRENE (National Emissions Registry)</li><li>SINAPSE (policy &amp; emissions simulator)</li><li>PRODES / DETER (deforestation, INPE)</li><li>AdaptaBrasil MCTI (climate risk platform)</li><li>DataClima+ (in development)</li><li>SEEG (NGO platform — fills sub-national gaps)</li></ul>"],
+                ["Distinctive", "NGO platform (SEEG) plays an integral role"]
+              ]
+            },
+            {
+              num: "Q7", q: "Quality assurance",
+              answer: "IPCC standards, scientific oversight from Rede Clima, and external review through UNFCCC Technical Analysis.",
+              detail: "<p>Rede Clima and the Brazilian Panel on Climate Change provide scientific oversight. The 2024 TCU audit recommended building &ldquo;robust transparency ecosystems&rdquo; involving all stakeholders.</p>"
+            }
+          ]
+        },
+        {
+          id: "challenges", num: "V", title: "Challenges & Cross-Sector Integration",
+          questions: [
+            {
+              num: "Q8", q: "Key barriers",
+              answer: "Federal-state-municipal coordination, political continuity, and cross-sectoral mainstreaming.",
+              detail: "<p>The 2016–2018 MRV unification attempt revealed the fundamental difficulty: &ldquo;the complexity of climate governance in a multilevel context.&rdquo; The TCU audit found loss of continuity in strategic climate efforts during 2019–2020.</p>"
+            },
+            {
+              num: "Q9", q: "Sectoral integration",
+              answer: "Land-use and forestry are world-leading; energy and agriculture moderate-to-strong; health weak.",
+              detail: "<p>The AFOLU/land-use sector is exceptionally strong via INPE satellite monitoring and the ABC Program. The Amazon Fund's performance-based finance directly linked deforestation reduction to disbursement — one of the cleanest M&E-to-money links anywhere.</p>",
+              sectors: [
+                ["Energy", 4],
+                ["Transport", 3],
+                ["Agric", 4],
+                ["Water", 3],
+                ["Health", 2],
+                ["Disaster", 4],
+                ["Biodiv", 3],
+                ["Land use", 5]
+              ]
+            }
+          ]
+        },
+        {
+          id: "evaluation", num: "VI", title: "Evaluation Systems",
+          questions: [
+            {
+              num: "Q10", q: "Climate evaluations conducted", signal: "mid",
+              answer: "<strong>B — One or two major evaluations</strong>, including a TCU audit that has shaped subsequent policy direction.",
+              detail: "<p>The TCU Climate Audit (2023–24) is the most significant recent evaluation — an external assessment of federal climate governance with formal recommendations carrying timeline-bound follow-up. The first NAP M&E cycle (2016–17) produced sectoral reports.</p>"
+            },
+            {
+              num: "Q11–12", q: "Types of evaluation, and who leads them",
+              answer: "Distinctively, the supreme audit institution (TCU) and the Supreme Court are active in evaluating climate governance.",
+              detail: "<p>Beyond MMA, MCTI, and standard government evaluators, Brazil's TCU and judicial system play uniquely important roles. The TCU's ClimateScanner initiative is now sharing methodologies internationally with other supreme audit institutions.</p>"
+            }
+          ]
+        },
+        {
+          id: "evidence", num: "VII", title: "Use of Evidence",
+          questions: [
+            {
+              num: "Q13", q: "Evidence uptake", signal: "mid",
+              answer: "<strong>B — Sometimes</strong> — clear cases, but periods of explicit evidence-rejection have required judicial correction.",
+              detail: "<p>The 2023 NDC update to a 50% reduction target was informed by SINAPSE modelling. The Amazon Fund's performance-based disbursement directly used PRODES data.</p><p>Counter-example: in 2019–2020 the administration ignored deforestation data and froze the Climate Fund. The Supreme Court's ADPF 708 ruling in 2022 held this inaction unconstitutional, requiring the Fund to resume operations. <strong>Evidence uptake enforced through the judicial branch is distinctive among country systems.</strong></p>"
+            }
+          ]
+        },
+        {
+          id: "finance", num: "VIII", title: "Financial Mechanisms",
+          questions: [
+            {
+              num: "Q14", q: "Climate finance tracking", signal: "weak",
+              answer: "<strong>C — Minimal.</strong> Climate budget tagging not yet operational; international finance tracked project-by-project.",
+              detail: "<p>The TCU audit found that climate-related expenditures are not clearly identified in the Union budget. There is no comprehensive climate budget tagging system. The 2024 budget for the first time included a &ldquo;Climate Change and Sustainability&rdquo; tag in some programmes.</p>",
+              facts: [
+                ["International", "Tracked project-by-project; no aggregate dashboard"],
+                ["Domestic", "Weak — TCU flags climate spend &ldquo;not clearly identified&rdquo;"],
+                ["Sub-national", "Nascent — Pernambuco green budgeting pilot"],
+                ["In progress", "Climate budget tagging (TCU recommended); 2024 pilot"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "innovations", num: "IX", title: "Innovations",
+          questions: [
+            {
+              num: "Q16", q: "Innovative tools used",
+              answer: "Remote sensing (operational, AI-driven), big-data integration, GIS, AI early warnings, and indigenous participatory monitoring.",
+              detail: "<p>INPE's DETER system uses AI to process satellite images daily, flagging deforestation in near-real-time. PRODES provides annual high-resolution measurement. AdaptaBrasil MCTI integrates climate models, census, and geospatial data into a &ldquo;climate risk flower&rdquo; methodology covering all 5,570 municipalities. MapBiomas uses Google Earth Engine and machine learning to map land-cover change since 1985.</p>"
+            }
+          ]
+        },
+        {
+          id: "accountability", num: "X", title: "Accountability, Transparency & Capacity",
+          questions: [
+            {
+              num: "Q17", q: "Public accessibility", signal: "strong",
+              answer: "<strong>A — Fully public.</strong> Open data principle widely applied, especially for deforestation and emissions.",
+              detail: "<p>INPE deforestation data is fully open. SEEG publishes emissions data publicly. BTR1 was released with full inventory data tables.</p>"
+            },
+            {
+              num: "Q18", q: "Follow-up mechanisms",
+              answer: "Judicial enforcement, audit court oversight, parliamentary committees, and civil society watchdogs.",
+              detail: "<p>The Supreme Court's ADPF 708 ruling set a precedent that climate inaction can be unconstitutional. Public Prosecutors actively litigate. The TCU's recommendations carry timeline-bound follow-up. <strong>This judicial layer is distinctive among national climate M&E systems.</strong></p>"
+            },
+            {
+              num: "Q19", q: "Capacity gaps & current external support",
+              answer: "Sub-national capacity, expert retention, federal-state-local coordination, IT infrastructure.",
+              facts: [
+                ["Active partners", "<ul><li><strong>GIZ</strong> — Climate Policy Programme</li><li><strong>UNDP</strong> — planning + finance tracking</li><li><strong>ICAT</strong> — SINAPSE policy simulator</li><li><strong>UK government</strong> — public servant training</li><li><strong>NDC Partnership</strong> — South-South exchanges</li><li>ICLEI Urban-LEDS, Global Covenant of Mayors</li><li>Rede Clima, Brazilian Panel on Climate Change</li></ul>"]
+              ]
+            },
+            {
+              num: "Q20", q: "Future priorities",
+              questionList: [
+                "Establish DataClima+ as integrated transparency system",
+                "Implement climate budget tagging across federal expenditures",
+                "Reactivate and update PNMC + NAP",
+                "Operationalise Climate Federalism pact",
+                "Update PNMC law to encompass post-Paris commitments"
+              ],
+              detail: "<p>Support sought: policy reforms (legal updates), technology upgrades, capacity building (especially sub-national).</p>"
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  function showView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + id).classList.add("active");
+    document.querySelectorAll(".topnav button").forEach(b => b.classList.remove("active"));
+    const main = document.getElementById("main-container");
+    if (id === "cohort") main.classList.add("wide"); else main.classList.remove("wide");
+    if (id === "about" || id === "index" || id === "cohort") {
+      const navBtn = document.getElementById("nav-" + id);
+      if (navBtn) navBtn.classList.add("active");
+    } else if (id === "profile") {
+      document.getElementById("nav-index").classList.add("active");
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showProfile(iso) {
+    const p = profiles[iso];
+    if (!p) return;
+    renderProfile(p);
+    showView("profile");
+  }
+
+  function renderProfile(p) {
+    const root = document.getElementById("profile-content");
+    const tocHtml = `
+      <aside class="profile-toc">
+        <button class="profile-back" onclick="showView('index')">← All countries</button>
+        <div class="toc-label">Contents</div>
+        <ul>
+          ${p.domains.map(d => `<li><a href="#${d.id}" onclick="event.preventDefault(); jumpTo('${d.id}')"><span class="num">${d.num}</span>${d.title}</a></li>`).join("")}
+        </ul>
+      </aside>
+    `;
+    const headlineHtml = p.headline ? `
+      <div class="headline-signals">
+        ${p.headline.map(([lbl, val, sig]) => `
+          <div class="headline-card">
+            <div class="lbl">${lbl}</div>
+            <div class="val"><span class="signal-dot ${sig}"></span>${val}</div>
+          </div>`).join("")}
+      </div>
+    ` : "";
+    const contentHtml = `
+      <article class="profile-content">
+        <div class="profile-eyebrow">Climate M&amp;E Atlas · Country profile</div>
+        <h1 class="profile-name">${p.country}</h1>
+        <p class="profile-tagline">${p.tagline}</p>
+        ${headlineHtml}
+        <div class="profile-meta">
+          <div>ISO <strong>${p.iso}</strong></div>
+          <div>Filled by <strong>${p.filledBy}</strong></div>
+          <div>Diagnostic <strong>${p.diagnosticVersion}</strong></div>
+        </div>
+        ${p.domains.map(d => `
+          <section class="domain" id="${d.id}">
+            <div class="domain-marker">Domain ${d.num}</div>
+            <h2 class="domain-h">${d.title}</h2>
+            ${d.questions.map(q => renderQuestion(q)).join("")}
+          </section>`).join("")}
+        <div class="profile-footnote">
+          <strong>Methodology note.</strong> ${p.sources}.
+          Profile extracted by structured reading against diagnostic ${p.diagnosticVersion}.
+          Categorical answers (Q1, Q6, Q10, Q13, Q14, Q17) follow the diagnostic's letter codes;
+          supporting prose preserves the country-specific context. Primary fill-in by national
+          focal points would be more authoritative than this secondary-source extraction.
+        </div>
+      </article>
+    `;
+    root.innerHTML = tocHtml + contentHtml;
+  }
+
+  function renderQuestion(q) {
+    const factsHtml = q.facts ? `
+      <dl class="q-facts">${q.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    ` : "";
+    const alignmentHtml = q.alignment ? `
+      <div class="alignment-strip">
+        ${q.alignment.map(([fw, st, sig]) => `<div class="align-cell ${sig}"><div class="fw">${fw}</div><div class="st">${st}</div></div>`).join("")}
+      </div>
+    ` : "";
+    const sectorsHtml = q.sectors ? `
+      <div class="sector-strip">
+        ${q.sectors.map(([name, rating]) => `<div class="sector-cell s${rating}">${rating === 0 ? "n/a" : rating}<div class="sector-label">${name}</div></div>`).join("")}
+      </div>
+    ` : "";
+    const listHtml = q.questionList ? `
+      <ul class="q-list">${q.questionList.map((it, i) => `<li><span class="num">${String(i + 1).padStart(2, "0")}</span><span>${it}</span></li>`).join("")}</ul>
+    ` : "";
+    const sigDotHtml = q.signal ? `<span class="signal-dot ${q.signal}"></span>` : "";
+    return `
+      <div class="question">
+        <div class="q-label">${q.num}</div>
+        <div class="q-text">${q.q}</div>
+        ${q.answer ? `<div class="q-answer">${sigDotHtml}<span class="q-answer-text">${q.answer}</span></div>` : ""}
+        ${alignmentHtml}
+        ${sectorsHtml}
+        ${q.detail ? `<div class="q-detail">${q.detail}</div>` : ""}
+        ${factsHtml}
+        ${listHtml}
+      </div>
+    `;
+  }
+
+  function jumpTo(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.pageYOffset - 70;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }
+
+  document.getElementById("index-search").addEventListener("input", e => {
+    const q = e.target.value.toLowerCase();
+    let visible = 0;
+    document.querySelectorAll(".index-item").forEach(item => {
+      const txt = item.textContent.toLowerCase();
+      const match = txt.includes(q);
+      item.style.display = match ? "" : "none";
+      if (match) visible++;
+    });
+    document.getElementById("index-count").textContent = visible + (visible === 1 ? " profile" : " profiles");
+  });
+</script>
+
+</body>
+</html>
